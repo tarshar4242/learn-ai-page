@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>電商顧客流失預測｜互動學習</title>
+<style>
+:root{
+  --paper:#f4f6f1;--card:#fff;--ink:#2b322a;--ink2:#5d6657;--line:#dde3d6;
+  --green:#52796f;--green-d:#2d6a4f;--green-s:#dfe9df;--accent:#b5835a;--accent-s:#f3e7d8;
+  --ok:#3f8f5b;--bad:#c2603f;--shadow:0 6px 22px rgba(45,106,79,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--paper);color:var(--ink);line-height:1.75;-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding:18px 16px 80px}
+header{text-align:center;padding:12px 0}
+.brand{display:inline-flex;align-items:center;gap:7px;font-weight:800;color:var(--green-d);font-size:.95rem;border:1.5px solid var(--green-s);background:#fff;padding:6px 15px;border-radius:30px;margin-bottom:8px;letter-spacing:.01em;box-shadow:var(--shadow)}
+header .k{font-size:.72rem;letter-spacing:.26em;color:var(--green-d);font-weight:700}
+header h1{font-size:1.45rem;font-weight:800;margin-top:6px;color:var(--green-d)}
+header p{color:var(--ink2);font-size:.88rem;margin-top:6px}
+.bar{background:var(--green-d);color:#fff;border-radius:14px;padding:11px 16px;font-weight:800;margin:18px 0 8px;font-size:1.05rem}
+.tip{background:var(--accent-s);border-radius:12px;padding:10px 14px;font-size:.85rem;color:#6f5436;margin:8px 0 4px}
+
+details.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:10px 0;overflow:hidden;box-shadow:var(--shadow)}
+details.sec>summary{display:flex;align-items:center;gap:12px;padding:15px 18px;cursor:pointer;font-weight:800;font-size:1.04rem;list-style:none}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary .no{flex:none;width:28px;height:28px;border-radius:50%;background:var(--green-s);color:var(--green-d);display:grid;place-items:center;font-size:.85rem}
+details.sec>summary .cx{margin-left:auto;color:var(--green);font-size:1.3rem;transition:transform .25s}
+details.sec[open]>summary .cx{transform:rotate(45deg)}
+.bd{padding:0 18px 18px}
+.bd p{margin:10px 0}
+.analogy{background:var(--accent-s);border-left:5px solid var(--accent);border-radius:12px;padding:11px 14px;margin:10px 0}
+.analogy .l{font-size:.7rem;font-weight:800;color:var(--accent);display:block;margin-bottom:2px}
+.term{background:var(--green-s);border-radius:10px;padding:10px 13px;margin:10px 0;font-size:.92rem}
+.term b{color:var(--green-d)}
+.key{background:var(--green-d);color:#fff;border-radius:12px;padding:11px 14px;margin:12px 0;font-weight:600;font-size:.92rem}
+.key b{display:block;font-size:.72rem;opacity:.85;margin-bottom:3px;letter-spacing:.04em}
+.gold{background:#fff8ee;border:1px dashed var(--accent);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:.9rem;color:#7a5a36}
+.gold b{color:var(--accent)}
+details.m{border:1px solid var(--line);border-radius:13px;margin:8px 0;overflow:hidden}
+details.m>summary{display:flex;align-items:center;gap:9px;padding:11px 14px;cursor:pointer;background:#fbfcfa;font-weight:800;list-style:none}
+details.m>summary::-webkit-details-marker{display:none}
+details.m .rk{flex:none;font-size:.66rem;font-weight:800;background:var(--green-s);color:var(--green-d);padding:2px 8px;border-radius:20px}
+details.m .f1{margin-left:auto;font-size:.78rem;color:var(--ink2)}
+.mb{padding:4px 14px 13px}
+.mb .row{margin:8px 0}
+.mb .row b{display:inline-block;font-size:.66rem;color:#fff;background:var(--green);padding:2px 8px;border-radius:6px;margin-bottom:2px}
+.mb .row.r b{background:var(--accent)}
+table.rk{width:100%;border-collapse:collapse;font-size:.9rem;margin:8px 0}
+table.rk th,table.rk td{padding:9px;border-bottom:1px solid var(--line);text-align:left}
+table.rk th{background:var(--green-d);color:#fff}
+table.rk tr:first-of-type td{font-weight:800;color:var(--green-d)}
+
+/* quiz: 純 CSS，不用程式 */
+.qz{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:10px 0;box-shadow:var(--shadow)}
+.qz .qt{font-weight:800;font-size:1rem;margin-bottom:10px;line-height:1.55}
+.qz .qt span{color:var(--green-d)}
+.opt{display:block;margin:7px 0;cursor:pointer}
+.opt input{position:absolute;opacity:0;width:0;height:0}
+.opt span{display:block;border:1.5px solid var(--line);background:#fbfcfa;border-radius:11px;padding:11px 14px;font-size:.94rem;transition:.12s}
+.opt input:checked+span{border-color:var(--green-d);font-weight:700}
+.opt input.ok:checked+span{background:#e6f4ea;border-color:var(--ok);color:#236b3c}
+.opt input.no:checked+span{background:#f8e7e0;border-color:var(--bad);color:#9a4427}
+.qz:has(input:checked) .opt input.ok+span{background:#e6f4ea;border-color:var(--ok);color:#236b3c;font-weight:700}
+.exp{display:none;margin-top:10px;padding:11px 14px;border-radius:11px;background:var(--green-s);border-left:4px solid var(--green-d);font-size:.9rem}
+.qz:has(input:checked) .exp{display:block}
+.exp b{color:var(--green-d)}
+.solve{margin-top:8px}
+.solve summary{cursor:pointer;color:var(--green-d);font-weight:700;font-size:.85rem;list-style:none}
+.solve summary::-webkit-details-marker{display:none}
+.solve .a{margin-top:8px;padding:10px 13px;background:var(--green-s);border-radius:10px;font-size:.9rem}
+.foot{text-align:center;color:var(--ink2);font-size:.78rem;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">🍀 Learn AI with Tarshar ｜ 2026</div>
+    <div class="k">AI 人工智慧實務應用 ・ 期末</div>
+    <h1>電商顧客流失預測　互動學習</h1>
+    <p>李教授開講版　把每個觀念講到完全沒基礎也能懂　用手指點開來讀</p>
+  </header>
+
+  <div class="bar">📘 課程講解（點標題展開）</div>
+  <div class="tip">每一段先用生活比喻帶入，再講原理，專有名詞先白話再給定義，最後幫你整理重點。</div>
+
+  <details class="sec" open>
+    <summary><span class="no">0</span>大問題：我們到底在猜什麼<span class="cx">＋</span></summary>
+    <div class="bd">
+      <div class="analogy"><span class="l">生活比喻</span>你開電商，最怕老顧客默默不見。流失一個老客，要再拉一個新客回來貴很多。所以我們想提早猜出「這個顧客會不會跑掉」，能提早知道就能提早挽留。</div>
+      <p>答案只有兩種：會走，或留下。這種二選一的預測就是它的核心。</p>
+      <div class="term"><b>白話：</b>讓電腦學會做一道是非題「這人會不會走」。<br><b>正式定義：</b>二元分類（Binary Classification），把資料分成兩個類別的監督式學習。</div>
+      <p>手上有 5,630 位顧客、20 個欄位，真正流失的只有 16.84%，大約每六人才一個會走。</p>
+      <div class="key"><b>重點整理</b>整份報告就是訓練電腦做「會走 / 留下」這道二選一。記住流失只有 16.84%，這個「不平衡」等一下一直回來找麻煩。</div>
+    </div>
+  </details>
+
+  <details class="sec">
+    <summary><span class="no">1</span>資料前處理：先把食材洗乾淨<span class="cx">＋</span></summary>
+    <div class="bd">
+      <div class="analogy"><span class="l">生活比喻</span>電腦很笨，給它髒資料就學到髒東西。動手前要先洗菜備料。</div>
+      <p><b>一、同義詞合併。</b>付款方式有人寫 CC、有人寫 Credit Card，其實同一個。像名冊上「小明」和「明明」是同一人，要先合併。</p>
+      <p><b>二、缺失值用中位數補。</b>空格不能留，拿那一欄排中間的數來補。為什麼不用平均？一個超有錢的客戶就能把平均拉歪，中位數比較穩。</p>
+      <p><b>三、One-Hot 編碼。</b>電腦只看得懂數字。婚姻狀態不能編成 1、2、3，否則電腦誤會「離婚 > 已婚」。</p>
+      <div class="term"><b>白話：</b>把已婚/未婚/離婚拆成三個是非欄位，一次只有一個是 1。<br><b>正式定義：</b>One-Hot Encoding，把無序類別轉成多個 0/1 欄位，避免被當大小關係。</div>
+      <div class="key"><b>重點整理</b>洗資料三步：統一同義詞、用中位數補空格、文字用 One-Hot 變數字。</div>
+    </div>
+  </details>
+
+  <details class="sec">
+    <summary><span class="no">2</span>特徵縮放：很多人會被老師問的觀念題<span class="cx">＋</span></summary>
+    <div class="bd">
+      <div class="analogy"><span class="l">生活比喻</span>一欄是年齡（20到70），一欄是年收入（30萬到300萬）。算「兩個人有多像」時用距離算，收入動輒幾十萬，會大聲到把年齡完全蓋過去，等於只看收入沒看年齡。</div>
+      <div class="term"><b>白話：</b>把每一欄拉到同一個起跑線，大家才公平、都有發言權。<br><b>正式定義：</b>特徵縮放（Feature Scaling），把不同尺度的數值標準化到相近範圍。</div>
+      <p><b>需要縮放：</b>SVM、KNN、ANN（靠距離或梯度）。<br><b>不用縮放：</b>決策樹、隨機森林、XGBoost（靠切規則，跟單位無關）。</p>
+      <div class="gold"><b>上台金句　</b>會算距離的模型一定要縮放，靠切規則的樹家族不用，這是分水嶺。</div>
+      <div class="key"><b>重點整理</b>距離派（SVM/KNN/ANN）要縮放；切規則派（樹三兄弟）不用。</div>
+    </div>
+  </details>
+
+  <details class="sec">
+    <summary><span class="no">3</span>六個模型：一個一個認識（主菜）<span class="cx">＋</span></summary>
+    <div class="bd">
+      <p>把六個模型想成六個破案方法不同的偵探，由淺入深。點開每一個看它的個性。</p>
+      <details class="m"><summary><span class="rk">基準</span>決策樹 Decision Tree<span class="f1">F1 0.585</span></summary><div class="mb">
+        <div class="row"><b>比喻</b><div>玩「20 個問題」猜謎，一路問是非題：有沒有抱怨過？來多久了？最後得出會走/留下。每個問句就是一個分岔，所以叫「樹」。</div></div>
+        <div class="row r"><b>角色</b><div>最基礎、最好懂，當對照基準線。好處是看得到它怎麼想，缺點是太單純，分數最低。</div></div></div></details>
+      <details class="m"><summary><span class="rk">第4</span>隨機森林 Random Forest<span class="f1">F1 0.888</span></summary><div class="mb">
+        <div class="row"><b>比喻</b><div>一棵樹會偏頗，那就種一整片森林。讓 100 棵不同的樹各自判斷再投票，多數決。三個臭皮匠勝過一個諸葛亮。</div></div>
+        <div class="row r"><b>角色</b><div>決策樹升級版，靠群體智慧，比單棵穩很多。</div></div></div></details>
+      <details class="m"><summary><span class="rk">第5</span>KNN 最近鄰<span class="f1">F1 0.729</span></summary><div class="mb">
+        <div class="row"><b>比喻</b><div>物以類聚。判斷新顧客會不會走，就看離他最近、最像他的 5 個老顧客，多數走就猜他也走。近朱者赤近墨者黑。</div></div>
+        <div class="row r"><b>角色</b><div>觀念超直覺，但最怕尺度不一，所以一定要先縮放。剛好示範縮放的重要。</div></div></div></details>
+      <details class="m"><summary><span class="rk">第3</span>類神經網路 ANN<span class="f1">F1 0.895</span></summary><div class="mb">
+        <div class="row"><b>比喻</b><div>模仿人腦。一層層神經元，前一層抓線索傳給下一層加工，最後吐出一個機率：幾成會走。訓練就像一直微調很多小旋鈕把答案調準。</div></div>
+        <div class="row r"><b>角色</b><div>深度學習，較進階，表現不錯。特性：每次訓練帶一點隨機，分數會極小浮動，這正常不是做錯。</div></div></div></details>
+      <details class="m"><summary><span class="rk">🏆冠軍</span>SVM 支援向量機<span class="f1">F1 0.952</span></summary><div class="mb">
+        <div class="row"><b>比喻</b><div>桌上散著紅豆綠豆，拿尺分開。SVM 堅持不只要分開，還要讓線離兩邊都最寬最安全；撐出間隔的那幾顆豆子叫「支援向量」。一條直線分不開時，用「核函數」把豆子拋到空中，在空中就分得開了。</div></div>
+        <div class="row r"><b>角色</b><div>老師重點模型，也是本報告冠軍。下一段專講它怎麼從普通變冠軍。</div></div></div></details>
+      <details class="m"><summary><span class="rk">第2</span>XGBoost<span class="f1">F1 0.943</span></summary><div class="mb">
+        <div class="row"><b>比喻</b><div>接力賽加訂正考卷。第一棵樹猜，猜錯的地方第二棵專門補救，還錯第三棵再補，一棵接一棵越接越準。</div></div>
+        <div class="row r"><b>角色</b><div>不是老師單獨教的，是額外加碼（程式碼有誠實標註）。表格資料通常很強，這次第二名。</div></div></div></details>
+      <div class="key"><b>重點整理</b>決策樹是基準、森林靠投票、KNN看鄰居、ANN仿大腦、SVM畫最寬的線（冠軍）、XGBoost接力訂正（第二）。</div>
+    </div>
+  </details>
+
+  <details class="sec">
+    <summary><span class="no">4</span>怎麼幫模型打分數：混淆矩陣與 F1<span class="cx">＋</span></summary>
+    <div class="bd">
+      <div class="analogy"><span class="l">生活比喻</span>模型猜完要評分。混淆矩陣就是一張對錯成績單，把「實際會不會走」對上「模型猜會不會走」，分成四格。</div>
+      <p>最可怕的是：<b>真的會走、卻猜他留下（漏抓）</b>；相對安全的是：真的留下、卻猜會走（假警報，虛驚一場）。</p>
+      <div class="term"><b>四個分數：</b><br>Accuracy 準確率：全部猜對的比例（有陷阱）。<br>Precision 精確率：你說會走的人裡真的走的比例。<br>Recall 召回率：真正會走的人裡你抓到幾成。<br>F1：Precision 與 Recall 的綜合分，兩個都好才高。</div>
+      <p><b>陷阱來了：</b>流失只有 16.84%，一個懶模型「全部猜留下」Accuracy 竟有 83%，但一個要走的都沒抓到，完全沒用。</p>
+      <div class="gold"><b>上台金句　</b>資料不平衡的時候，Accuracy 會騙人，F1 才是真本事。</div>
+      <div class="key"><b>重點整理</b>漏抓比假警報嚴重；不平衡資料不能只看 Accuracy，要看 F1 和 Recall。</div>
+    </div>
+  </details>
+
+  <details class="sec">
+    <summary><span class="no">5</span>超參數調優：SVM 變冠軍的王牌故事<span class="cx">＋</span></summary>
+    <div class="bd">
+      <div class="analogy"><span class="l">生活比喻</span>模型有些要人手動轉的「設定旋鈕」叫超參數。SVM 有兩個關鍵旋鈕。</div>
+      <div class="term"><b>C：</b>控制它對「分錯」有多嚴格。<br><b>gamma：</b>控制每個點影響範圍多大。</div>
+      <p>故事：SVM 一開始用預設值，F1 只有 <b>0.737</b>，普普通通。後來用 GridSearchCV（電腦自動一組組試）找到 <b>C=100、gamma=0.1</b>，重跑一次 F1 暴衝到 <b>0.952</b>，變冠軍。</p>
+      <div class="gold"><b>上台金句　</b>同樣是 SVM，旋鈕沒調是 0.737，調對之後 0.952，這就是超參數調優的威力。</div>
+      <div class="key"><b>重點整理</b>C 和 gamma 是極敏感的旋鈕，調對了同一個模型可以脫胎換骨。</div>
+    </div>
+  </details>
+
+  <details class="sec">
+    <summary><span class="no">6</span>成績揭曉：六模型 F1 排行榜<span class="cx">＋</span></summary>
+    <div class="bd">
+      <table class="rk"><tr><th>名次</th><th>模型</th><th>F1</th></tr>
+      <tr><td>🏆 1</td><td>SVM（調優後）</td><td>0.952</td></tr>
+      <tr><td>2</td><td>XGBoost</td><td>0.943</td></tr>
+      <tr><td>3</td><td>類神經網路 ANN</td><td>0.895</td></tr>
+      <tr><td>4</td><td>隨機森林</td><td>0.888</td></tr>
+      <tr><td>5</td><td>KNN</td><td>0.729</td></tr>
+      <tr><td>6</td><td>決策樹</td><td>0.585</td></tr></table>
+      <div class="key"><b>重點整理</b>越進階或經過調優的模型，越能準確抓出要流失的客戶。</div>
+    </div>
+  </details>
+
+  <details class="sec">
+    <summary><span class="no">7</span>實務洞察：老師打分數的核心<span class="cx">＋</span></summary>
+    <div class="bd">
+      <div class="gold"><b>老師原話　</b>準確率 80% 但講得清商業價值，贏過 95% 卻不知道怎麼用。所以這段是「對生意有什麼用」。</div>
+      <p><b>一、哪些特徵最能預警流失？</b>前三名：在站時間（Tenure，遙遙領先）、回饋金額（Cashback）、是否抱怨（Complain）。白話說，剛加入沒多久的新客最容易跑，前期就要加強經營。和期中相關係數方向一致，首尾呼應。</p>
+      <p><b>二、模型最容易搞混誰？</b>對「留下」幾乎不看錯；會走的 237 人抓出 218、漏掉 19。偶爾把「看似要走、其實會留」誤判成走（假警報），但這種成本低，比漏抓真流失安全。</p>
+      <p><b>三、不同模型不同答案，正是亮點。</b>一個高風險新客，SVM 判「留下」，XGBoost 給 81.9% 流失機率。說明實務不能只看是非，要看流失機率有多高。</p>
+      <p><b>四、變成能用的工具。</b>封裝成 predict_churn_tool，輸入客戶就吐風險等級：高風險專人致電加碼回饋、中風險推優惠券、低風險維持經營，還能自動生留客文案。</p>
+      <div class="key"><b>重點整理</b>關鍵特徵是「在站時間」；漏抓比假警報嚴重；看機率不只看是非；把模型封裝成行銷部門明天就能用的工具。</div>
+    </div>
+  </details>
+
+  <details class="sec">
+    <summary><span class="no">8</span>跟 AI 怎麼合作：Vibe Coding 三件事<span class="cx">＋</span></summary>
+    <div class="bd">
+      <div class="analogy"><span class="l">生活比喻</span>有 AI 幫忙，不必死啃數學公式，只要把握跟 AI 講三件事。</div>
+      <p><b>第一件：</b>告訴 AI 你想用哪個演算法。<br><b>第二件：</b>講清楚輸入 X 和輸出 Y。<br><b>第三件：</b>問這個演算法有哪些參數可調、建議怎麼調。</p>
+      <div class="gold"><b>收尾金句（一定要講）　</b>AI 負責把程式碼跑出來，省下啃公式的時間；但結果代表什麼意義要靠我自己判斷。工具負責跑數據，人負責解釋數據。</div>
+      <div class="key"><b>重點整理</b>跟 AI 講三件事：選演算法、講輸入輸出、問可調參數。人的價值在解釋結果。</div>
+    </div>
+  </details>
+
+  <details class="sec">
+    <summary><span class="no">9</span>結論與心得<span class="cx">＋</span></summary>
+    <div class="bd">
+      <p>一句話總結：針對電商顧客流失，用六個由淺入深的模型預測，經超參數調優，SVM 以 F1 0.952 奪冠；更重要的是找出「在站時間短的新客最易流失」，並把模型封裝成可自動分級、自動產生留客文案的工具。</p>
+      <p><b>與期中差異：</b>期中規劃 3 個模型，期末擴充成 6 個（加 ANN、SVM、XGBoost）；不平衡處理從期中過採樣構想，改成期末實際用的加權法（class_weight）。有調整處都在程式碼誠實標註。</p>
+      <div class="key"><b>把這條線走順就能上台</b>問題是什麼 → 資料怎麼洗 → 為什麼縮放 → 六模型個性 → 怎麼評分(看F1) → SVM怎麼變冠軍 → 對生意有什麼用 → 怎麼跟AI合作。</div>
+    </div>
+  </details>
+
+  <div class="bar">✏️ 測驗練習（點選項就會告訴你對不對）</div>
+  <div class="tip">選一個答案，正確選項會變綠、選錯會變紅，下面立刻出現解析。每題還有「看解答」可展開。</div>
+
+  <div class="qz"><div class="qt"><span>第1題</span>　這份報告在預測顧客會不會流失，答案只有兩種，這叫什麼？</div>
+    <label class="opt"><input type="radio" name="q1" class="ok"><span>二元分類</span></label>
+    <label class="opt"><input type="radio" name="q1" class="no"><span>資料縮放</span></label>
+    <label class="opt"><input type="radio" name="q1" class="no"><span>超參數調優</span></label>
+    <div class="exp"><b>解析：</b>答案只有兩種（會走/留下）的預測就是二元分類。</div>
+    <details class="solve"><summary>看解答</summary><div class="a"><b>正解：</b>二元分類</div></details></div>
+
+  <div class="qz"><div class="qt"><span>第2題</span>　資料裡 CC 和 Credit Card 其實是同一種付款，前處理第一步要做什麼？</div>
+    <label class="opt"><input type="radio" name="q2" class="no"><span>直接刪掉這一欄</span></label>
+    <label class="opt"><input type="radio" name="q2" class="ok"><span>同義詞合併，先統一寫法</span></label>
+    <label class="opt"><input type="radio" name="q2" class="no"><span>改用平均數填補</span></label>
+    <div class="exp"><b>解析：</b>同義詞要先合併，不然電腦以為是兩種東西。</div>
+    <details class="solve"><summary>看解答</summary><div class="a"><b>正解：</b>同義詞合併，先統一寫法</div></details></div>
+
+  <div class="qz"><div class="qt"><span>第3題</span>　缺失值為什麼用中位數補，不用平均數？</div>
+    <label class="opt"><input type="radio" name="q3" class="no"><span>中位數比較大</span></label>
+    <label class="opt"><input type="radio" name="q3" class="ok"><span>平均怕極端值被拉歪，中位數比較穩</span></label>
+    <label class="opt"><input type="radio" name="q3" class="no"><span>平均電腦看不懂</span></label>
+    <div class="exp"><b>解析：</b>一個超有錢的客戶就能把平均拉歪，中位數較穩。</div>
+    <details class="solve"><summary>看解答</summary><div class="a"><b>正解：</b>平均怕極端值被拉歪，中位數比較穩</div></details></div>
+
+  <div class="qz"><div class="qt"><span>第4題</span>　婚姻狀態為什麼不能直接編成 1、2、3？</div>
+    <label class="opt"><input type="radio" name="q4" class="no"><span>數字太小</span></label>
+    <label class="opt"><input type="radio" name="q4" class="ok"><span>電腦會誤會成大小關係（離婚 &gt; 已婚）</span></label>
+    <label class="opt"><input type="radio" name="q4" class="no"><span>會佔太多記憶體</span></label>
+    <div class="exp"><b>解析：</b>所以要用 One-Hot 拆成多個 0/1 欄位。</div>
+    <details class="solve"><summary>看解答</summary><div class="a"><b>正解：</b>電腦會誤會成大小關係</div></details></div>
+
+  <div class="qz"><div class="qt"><span>第5題</span>　哪一組模型一定要做特徵縮放？</div>
+    <label class="opt"><input type="radio" name="q5" class="no"><span>決策樹、隨機森林、XGBoost</span></label>
+    <label class="opt"><input type="radio" name="q5" class="ok"><span>SVM、KNN、ANN</span></label>
+    <label class="opt"><input type="radio" name="q5" class="no"><span>只有 XGBoost</span></label>
+    <div class="exp"><b>解析：</b>會算距離或梯度的 SVM/KNN/ANN 要縮放，樹三兄弟不用。</div>
+    <details class="solve"><summary>看解答</summary><div class="a"><b>正解：</b>SVM、KNN、ANN</div></details></div>
+
+  <div class="qz"><div class="qt"><span>第6題</span>　哪個模型像在玩 20 個問題是非題，是最基礎的基準線？</div>
+    <label class="opt"><input type="radio" name="q6" class="no"><span>SVM</span></label>
+    <label class="opt"><input type="radio" name="q6" class="ok"><span>決策樹</span></label>
+    <label class="opt"><input type="radio" name="q6" class="no"><span>KNN</span></label>
+    <div class="exp"><b>解析：</b>決策樹一路問是非題分岔，最直覺，分數最低 0.585。</div>
+    <details class="solve"><summary>看解答</summary><div class="a"><b>正解：</b>決策樹</div></details></div>
+
+  <div class="qz"><div class="qt"><span>第7題</span>　種一整片樹來投票、多數決，講的是哪個模型？</div>
+    <label class="opt"><input type="radio" name="q7" class="ok"><span>隨機森林</span></label>
+    <label class="opt"><input type="radio" name="q7" class="no"><span>ANN</span></label>
+    <label class="opt"><input type="radio" name="q7" class="no"><span>XGBoost</span></label>
+    <div class="exp"><b>解析：</b>隨機森林讓很多棵樹各自判斷再投票。</div>
+    <details class="solve"><summary>看解答</summary><div class="a"><b>正解：</b>隨機森林</div></details></div>
+
+  <div class="qz"><div class="qt"><span>第8題</span>　哪個模型靠看離你最近、最像你的幾個鄰居來判斷？</div>
+    <label class="opt"><input type="radio" name="q8" class="no"><span>決策樹</span></label>
+    <label class="opt"><input type="radio" name="q8" class="ok"><span>KNN 最近鄰</span></label>
+    <label class="opt"><input type="radio" name="q8" class="no"><span>SVM</span></label>
+    <div class="exp"><b>解析：</b>KNN 物以類聚，看最近的 5 個鄰居。</div>
+    <details class="solve"><summary>看解答</summary><div class="a"><b>正解：</b>KNN 最近鄰</div></details></div>
+
+  <div class="qz"><div class="qt"><span>第9題</span>　SVM 畫分界線時的堅持是什麼？</div>
+    <label class="opt"><input type="radio" name="q9" class="no"><span>隨便畫一條能分開就好</span></label>
+    <label class="opt"><input type="radio" name="q9" class="ok"><span>畫一條離兩邊都最寬最安全的線</span></label>
+    <label class="opt"><input type="radio" name="q9" class="no"><span>畫越多條越好</span></label>
+    <div class="exp"><b>解析：</b>SVM 要間隔最大；分不開時用核函數投影到高維。</div>
+    <details class="solve"><summary>看解答</summary><div class="a"><b>正解：</b>畫一條離兩邊都最寬最安全的線</div></details></div>
+
+  <div class="qz"><div class="qt"><span>第10題</span>　接力訂正考卷、後一棵樹修正前一棵的錯，是哪個模型？</div>
+    <label class="opt"><input type="radio" name="q10" class="ok"><span>XGBoost</span></label>
+    <label class="opt"><input type="radio" name="q10" class="no"><span>隨機森林</span></label>
+    <label class="opt"><input type="radio" name="q10" class="no"><span>KNN</span></label>
+    <div class="exp"><b>解析：</b>XGBoost 一棵接一棵補救前一棵的錯，本報告第二名。</div>
+    <details class="solve"><summary>看解答</summary><div class="a"><b>正解：</b>XGBoost</div></details></div>
+
+  <div class="qz"><div class="qt"><span>第11題</span>　懶模型全部猜留下 Accuracy 竟有 83%，這說明什麼？</div>
+    <label class="opt"><input type="radio" name="q11" class="no"><span>這模型很棒</span></label>
+    <label class="opt"><input type="radio" name="q11" class="ok"><span>不平衡資料不能只看 Accuracy，要看 F1 和 Recall</span></label>
+    <label class="opt"><input type="radio" name="q11" class="no"><span>應該刪掉留下的客戶</span></label>
+    <div class="exp"><b>解析：</b>它一個要走的都沒抓到，完全沒用。</div>
+    <details class="solve"><summary>看解答</summary><div class="a"><b>正解：</b>不平衡資料要看 F1 和 Recall</div></details></div>
+
+  <div class="qz"><div class="qt"><span>第12題</span>　混淆矩陣裡哪種錯誤在生意上最嚴重？</div>
+    <label class="opt"><input type="radio" name="q12" class="no"><span>把會留下的猜成會走（假警報）</span></label>
+    <label class="opt"><input type="radio" name="q12" class="ok"><span>把真的會走的猜成留下（漏抓）</span></label>
+    <label class="opt"><input type="radio" name="q12" class="no"><span>兩個一樣嚴重</span></label>
+    <div class="exp"><b>解析：</b>漏抓真流失最可怕，假警報成本低。</div>
+    <details class="solve"><summary>看解答</summary><div class="a"><b>正解：</b>把真的會走的猜成留下（漏抓）</div></details></div>
+
+  <div class="qz"><div class="qt"><span>第13題</span>　SVM 預設 F1 只有 0.737，調哪兩個旋鈕後暴衝到 0.952？</div>
+    <label class="opt"><input type="radio" name="q13" class="no"><span>epochs 和 batch</span></label>
+    <label class="opt"><input type="radio" name="q13" class="ok"><span>C 和 gamma</span></label>
+    <label class="opt"><input type="radio" name="q13" class="no"><span>n_estimators 和 depth</span></label>
+    <div class="exp"><b>解析：</b>照老師範例調 C=100、gamma=0.1。</div>
+    <details class="solve"><summary>看解答</summary><div class="a"><b>正解：</b>C 和 gamma</div></details></div>
+
+  <div class="qz"><div class="qt"><span>第14題</span>　從隨機森林看，哪個特徵最能預警流失？</div>
+    <label class="opt"><input type="radio" name="q14" class="no"><span>回饋金額 Cashback</span></label>
+    <label class="opt"><input type="radio" name="q14" class="ok"><span>在站時間 Tenure</span></label>
+    <label class="opt"><input type="radio" name="q14" class="no"><span>是否抱怨 Complain</span></label>
+    <div class="exp"><b>解析：</b>在站時間遙遙領先，新客最容易跑。</div>
+    <details class="solve"><summary>看解答</summary><div class="a"><b>正解：</b>在站時間 Tenure</div></details></div>
+
+  <div class="qz"><div class="qt"><span>第15題</span>　老師最看重的核心評分點是什麼？</div>
+    <label class="opt"><input type="radio" name="q15" class="no"><span>準確率越高越好</span></label>
+    <label class="opt"><input type="radio" name="q15" class="ok"><span>講得清商業價值與實務應用</span></label>
+    <label class="opt"><input type="radio" name="q15" class="no"><span>用越多模型越好</span></label>
+    <div class="exp"><b>解析：</b>老師說：80% 講得清商業價值，贏過 95% 卻不會用。</div>
+    <details class="solve"><summary>看解答</summary><div class="a"><b>正解：</b>講得清商業價值與實務應用</div></details></div>
+
+  <div class="qz"><div class="qt"><span>第16題</span>　Vibe Coding 跟 AI 講三件事，不包含哪一項？</div>
+    <label class="opt"><input type="radio" name="q16" class="no"><span>告訴 AI 用哪個演算法</span></label>
+    <label class="opt"><input type="radio" name="q16" class="no"><span>講清楚輸入 X 與輸出 Y</span></label>
+    <label class="opt"><input type="radio" name="q16" class="ok"><span>幫我自動上台報告</span></label>
+    <div class="exp"><b>解析：</b>三件事是：選演算法、講輸入輸出、問可調參數。</div>
+    <details class="solve"><summary>看解答</summary><div class="a"><b>正解：</b>幫我自動上台報告（這不是三件事之一）</div></details></div>
+
+  <div class="foot">🍀 Learn AI with Tarshar ｜ 2026 ・ 羅靜娟 ・ 自學複習用</div>
+</div>
+</body>
+</html>
